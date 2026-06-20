@@ -4,21 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="format-detection" content="telephone=no">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>Hitech Price Checker</title>
 <meta name="theme-color" content="#1a1a1a">
-<script>
-// Clean up any old PWA service workers / caches from previous versions
-// Safe to remove after a week once all phones have loaded this version once
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister()));
-  if (window.caches) caches.keys().then(keys => keys.forEach(k => caches.delete(k)));
-  try { 
-    localStorage.removeItem('jigar_price_tool_v1'); 
-    localStorage.removeItem('jigar_price_tool_v2'); 
-    localStorage.removeItem('jigar_price_tool_v3');
-  } catch(e){}
-}
-</script>
 <style>
 :root{
   --bg:#f5f5f5; --card:#fff; --text:#1a1a1a; --muted:#6b7280; --line:#e5e7eb;
@@ -30,36 +20,28 @@ html,body{height:100%}
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Inter,system-ui,sans-serif;background:var(--bg);color:var(--text);-webkit-text-size-adjust:100%}
 button,input{font:inherit}
 button{cursor:pointer;-webkit-tap-highlight-color:transparent}
-input,textarea{-webkit-user-select:text;user-select:text;touch-action:manipulation}
-
-/* Hide native search cancel button - we provide our own */
-input[type="search"]::-webkit-search-decoration,
-input[type="search"]::-webkit-search-cancel-button,
-input[type="search"]::-webkit-search-results-button,
-input[type="search"]::-webkit-search-results-decoration { -webkit-appearance:none; appearance:none; display:none; }
-input[type="search"] { -webkit-appearance: none; appearance: none; }
 
 /* Header */
-.header{background:#1a1a1a;color:#fff;padding:14px 16px calc(14px + env(safe-area-inset-top,0px)) 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:20}
+.header{background:#1a1a1a;color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:20}
 .header-logo{width:36px;height:36px;background:var(--accent);border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;flex-shrink:0}
 .header-titles{flex:1;min-width:0}
 .header-title{font-size:16px;font-weight:700}
 .header-sub{font-size:11px;opacity:.65;margin-top:1px}
-.icon-btn{background:rgba(255,255,255,.12);border:none;color:#fff;padding:8px 11px;border-radius:10px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:5px;min-height:40px;white-space:nowrap}
+.icon-btn{background:rgba(255,255,255,.12);border:none;color:#fff;padding:8px 11px;border-radius:10px;font-size:13px;font-weight:600;min-height:40px;white-space:nowrap}
 .icon-btn:active{opacity:.8}
 
 /* Layout */
 .wrap{padding:16px;max-width:520px;margin:0 auto;padding-bottom:48px}
-.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
 /* Search */
-.search-row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
 .search-box{position:relative;flex:1}
-.search-box input{width:100%;padding:14px 44px 14px 14px;font-size:16px;border:1.5px solid #d7d7d7;border-radius:12px;background:#fff;color:var(--text);outline:none}
+.search-box input{width:100%;padding:14px 44px 14px 14px;font-size:16px;border:1.5px solid #d7d7d7;border-radius:12px;background:#fff;color:var(--text);outline:none;-webkit-appearance:none;appearance:none}
 .search-box input:focus{border-color:#1a1a1a;box-shadow:0 0 0 3px rgba(26,26,26,.08)}
 .clear-btn{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:38px;height:38px;border:none;background:transparent;color:#888;font-size:20px;border-radius:8px;display:flex;align-items:center;justify-content:center;z-index:2}
 .clear-btn:active{background:#f0f0f0}
-.search-hint{font-size:12px;color:var(--muted);margin-bottom:10px;min-height:16px}
+.search-hint{font-size:12px;color:var(--muted);margin-bottom:6px;min-height:16px}
+.search-debug{font-size:11px;color:#9aa0a6;margin-bottom:8px;font-family:ui-monospace,monospace;word-break:break-all}
 
 /* Results */
 .results-container{min-height:120px}
@@ -71,20 +53,19 @@ input[type="search"] { -webkit-appearance: none; appearance: none; }
 .item-meta{font-size:12px;color:var(--muted)}
 .result-count{font-size:11px;color:#999;padding:8px 14px;background:#fafafa;border-bottom:1px solid #f0f0f0}
 .empty-state{text-align:center;padding:28px 16px;color:#9aa0a6;font-size:14px}
+.demo-btn{padding:10px 18px;background:#1a1a1a;color:#fff;border:none;border-radius:10px;font-weight:700;font-size:14px;margin-top:10px;cursor:pointer}
 
 /* Selected product */
 .selected-card{background:var(--card);border:1.5px solid #1a1a1a;border-radius:var(--radius);padding:13px 14px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .selected-name{font-size:15px;font-weight:700}
 .selected-meta{font-size:12px;color:var(--muted);margin-top:2px}
 .change-btn{font-size:12px;color:#444;background:#fff;border:1px solid #d7d7d7;border-radius:10px;padding:8px 12px;cursor:pointer;flex-shrink:0;min-height:36px}
-.change-btn:active{background:#f5f5f5}
 
 /* Type pills */
 .section-label{font-size:11px;color:#7a7a7a;margin-bottom:9px;font-weight:700;text-transform:uppercase;letter-spacing:.45px}
 .type-pills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
 .type-pill{padding:10px 18px;border:1.5px solid #d7d7d7;border-radius:var(--pill);font-size:14px;background:#fff;color:var(--text);font-weight:600;min-height:42px}
 .type-pill.active{background:#1a1a1a;color:#fff;border-color:#1a1a1a}
-.type-pill:active{transform:scale(.98)}
 
 /* Price hero */
 .price-hero{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:12px;text-align:center}
@@ -109,7 +90,7 @@ input[type="search"] { -webkit-appearance: none; appearance: none; }
 .admin-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100;overflow-y:auto}
 .admin-overlay.open{display:block}
 .admin-sheet{background:#fff;min-height:100vh}
-.admin-topbar{background:#1a1a1a;color:#fff;padding:14px 16px;padding-top:calc(14px + env(safe-area-inset-top,0px));display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5}
+.admin-topbar{background:#1a1a1a;color:#fff;padding:14px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5}
 .admin-topbar-title{font-size:16px;font-weight:700}
 .admin-close{margin-left:auto;background:none;border:none;color:#fff;font-size:26px;cursor:pointer;line-height:1;padding:4px 6px;border-radius:8px;min-width:40px;min-height:40px}
 .admin-body{padding:18px 16px;max-width:520px;margin:0 auto;padding-bottom:60px}
@@ -121,21 +102,17 @@ input[type="search"] { -webkit-appearance: none; appearance: none; }
 .form-field input:focus{border-color:#1a1a1a;box-shadow:0 0 0 3px rgba(26,26,26,.06)}
 .field-row-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .add-product-btn{width:100%;padding:13px;font-size:15px;font-weight:700;background:#1a1a1a;color:#fff;border:none;border-radius:12px;min-height:48px}
-.add-product-btn:active{opacity:.88}
-
 .product-list-item{padding:12px 0;border-bottom:1px solid #f0f0f0;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .pli-name{font-size:14px;font-weight:600}
 .pli-meta{font-size:12px;color:#888;margin-top:2px;line-height:1.45}
 .pli-actions{display:flex;gap:6px;flex-shrink:0}
 .pli-edit{background:#fff;border:1px solid #d7d7d7;color:#333;border-radius:9px;padding:7px 11px;font-size:12px;min-height:36px}
 .pli-del{background:#fff;border:1px solid #ffcdd2;color:#c62828;border-radius:9px;padding:7px 11px;font-size:12px;min-height:36px}
-
 .type-list-item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #f0f0f0}
 .tli-name{font-size:14px;font-weight:500}
 .add-type-row{display:flex;gap:8px;margin-top:10px}
 .add-type-row input{flex:1;padding:11px 12px;font-size:16px;border:1.5px solid #d7d7d7;border-radius:10px;background:#fff;outline:none}
 .add-type-row button{padding:11px 14px;font-size:14px;font-weight:700;background:#1a1a1a;color:#fff;border:none;border-radius:10px;min-height:44px;white-space:nowrap}
-
 .disc-grid{display:grid;gap:10px}
 .disc-card{background:#f9f9f9;border-radius:12px;padding:11px 12px}
 .disc-card-title{font-size:12px;font-weight:700;color:#333;margin-bottom:8px}
@@ -143,8 +120,7 @@ input[type="search"] { -webkit-appearance: none; appearance: none; }
 .disc-card-row label{font-size:11px;color:#777;font-weight:600;display:block;margin-bottom:3px}
 
 /* Import */
-.import-box{border:2px dashed #d7d7d7;border-radius:12px;padding:22px;text-align:center;cursor:pointer;background:#fafafa;transition:border-color .15s}
-.import-box:hover,.import-box:focus-within{border-color:#1a1a1a}
+.import-box{border:2px dashed #d7d7d7;border-radius:12px;padding:22px;text-align:center;cursor:pointer;background:#fafafa}
 .import-box input[type=file]{display:none}
 .import-icon{font-size:30px;margin-bottom:6px}
 .import-title{font-size:14px;font-weight:700;margin-bottom:3px}
@@ -160,7 +136,6 @@ input[type="search"] { -webkit-appearance: none; appearance: none; }
 /* Toast */
 .toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:#1a1a1a;color:#fff;padding:11px 18px;border-radius:24px;font-size:14px;font-weight:600;z-index:300;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap;max-width:90vw;text-align:center}
 .toast.show{opacity:1}
-
 .empty-list{font-size:13px;color:#aaa;padding:8px 0}
 .muted{color:var(--muted)}
 .small{font-size:12px}
@@ -178,31 +153,30 @@ input[type="search"] { -webkit-appearance: none; appearance: none; }
   <button class="icon-btn" id="manageBtn" type="button">⚙ Manage</button>
 </header>
 
-<main class="wrap" id="app">
-  <!-- Search View -->
+<main class="wrap">
   <section id="searchView">
-    <div class="search-row">
-      <div class="search-box">
-        <label for="searchInput" class="visually-hidden">Search pump name or model</label>
-        <input id="searchInput"
-          type="text"
-          name="q"
-          enterkeyhint="search"
-          autocomplete="off"
-          autocorrect="off"
-          autocapitalize="none"
-          spellcheck="false"
-          inputmode="search"
-          placeholder="Search pump name or model…"
-        />
-        <button class="clear-btn" id="clearSearch" type="button" aria-label="Clear search" hidden>✕</button>
+    <form autocomplete="off" onsubmit="return false" style="margin:0">
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">
+        <div class="search-box" style="flex:1">
+          <label for="searchInput" class="visually-hidden">Search pump name or model</label>
+          <input id="searchInput"
+            type="text"
+            name="q_no_autofill"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+            placeholder="Search pump name or model…"
+          />
+          <button class="clear-btn" id="clearSearch" type="button" aria-label="Clear search" hidden>✕</button>
+        </div>
       </div>
-    </div>
+    </form>
     <div class="search-hint" id="searchHint">Start typing to find a product.</div>
+    <div class="search-debug" id="searchDebug"></div>
     <div class="results-container" id="resultsContainer"></div>
   </section>
 
-  <!-- Product View -->
   <section id="productView" hidden>
     <div class="selected-card">
       <div>
@@ -228,7 +202,7 @@ input[type="search"] { -webkit-appearance: none; appearance: none; }
       <div class="admin-section">
         <div class="admin-section-title">Import from spreadsheet</div>
         <div class="import-info">Imported products get: Retail 28% · Dealer 30%</div>
-        <div class="import-box" id="importBox" tabindex="0" role="button" aria-label="Upload Excel or CSV">
+        <div class="import-box" id="importBox" tabindex="0" role="button">
           <input type="file" id="fileInput" accept=".xlsx,.xls,.csv">
           <div class="import-icon">📄</div>
           <div class="import-title">Tap to upload Excel / CSV</div>
@@ -267,9 +241,8 @@ input[type="search"] { -webkit-appearance: none; appearance: none; }
           <button id="deleteAllBtn" type="button" style="background:#fff;border:1px solid #ffcdd2;color:#c62828;border-radius:9px;padding:7px 12px;font-size:12px;font-weight:700;min-height:36px">🗑 Delete all</button>
         </div>
         <div style="position:relative;margin-bottom:10px">
-          <label for="adminSearchInput" class="visually-hidden">Search products</label>
-          <input id="adminSearchInput" type="text" placeholder="Search products…" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="none" style="width:100%;padding:11px 36px 11px 12px;font-size:16px;border:1.5px solid #d7d7d7;border-radius:10px;background:#fff;outline:none">
-          <span style="position:absolute;right:11px;top:50%;transform:translateY(-50%);color:#bbb;font-size:16px;pointer-events:none" aria-hidden="true">⌕</span>
+          <input id="adminSearchInput" type="text" placeholder="Search products…" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="off" style="width:100%;padding:11px 36px 11px 12px;font-size:16px;border:1.5px solid #d7d7d7;border-radius:10px;background:#fff;outline:none">
+          <span style="position:absolute;right:11px;top:50%;transform:translateY(-50%);color:#bbb;font-size:16px;pointer-events:none">⌕</span>
         </div>
         <div id="productList"></div>
       </div>
@@ -279,12 +252,27 @@ input[type="search"] { -webkit-appearance: none; appearance: none; }
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
+/* Hitech Price Checker – single file, v8 – search cannot desync */
+"use strict";
+
+/* ========= Kill old PWA cruft immediately ========= */
+(function(){
+  try {
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister()));
+    }
+    if (window.caches) caches.keys().then(keys => keys.forEach(k => caches.delete(k)));
+    ['jigar_price_tool_v1','jigar_price_tool_v2','jigar_price_tool_v3','hitech_cache_v4','hitech_cache_v6'].forEach(k=>{
+      try{ localStorage.removeItem(k); }catch(e){}
+    });
+  } catch(e){}
+})();
+
 /* ========= Config ========= */
-// Google Apps Script backend - UNCHANGED
+// Google Apps Script backend – DO NOT CHANGE
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw7UnAB2csaAra6McsksPAtUkM4aNXhDWUq6jq_1HomEh4TVu1Jfel3eorTVKDsmzw/exec';
-const CACHE_KEY = 'hitech_cache_v7';
+const CACHE_KEY = 'hitech_cache_v8';
 const DEFAULT_DISCOUNTS = { Retail: 28, Dealer: 30 };
 
 /* ========= State ========= */
@@ -292,65 +280,84 @@ let data = { products: [], customerTypes: ['Retail', 'Dealer'] };
 let dataReady = false;
 let selectedProductId = null;
 let selectedType = null;
-let searchQuery = '';
-let adminQuery = '';
 let editingId = null;
 let importedRows = [];
 
 /* ========= Utils ========= */
 const $ = (s, r=document) => r.querySelector(s);
-const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
 function fmt(n){ return '₹' + Number(n||0).toLocaleString('en-IN'); }
 function calcPrice(cost, disc){ return Math.round((cost||0) * (1 - (disc||0)/100)); }
 function escHtml(s){ return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
-function normalize(s){ return String(s||'').toLowerCase().replace(/[\.\-\s_\/]/g,''); }
+// Aggressive normalize: "D.E. -2" == "de2" == "DE_2" == "de/2"
+function normalize(s){ return String(s||'').toLowerCase().replace(/[^a-z0-9]/g,''); }
 function uid(){ return String(Date.now()) + Math.floor(Math.random()*10000); }
 function slugify(t){ return String(t).replace(/[^a-z0-9]/gi,'_'); }
 
 let toastTimer;
 function showToast(msg){
-  const t = $('#toast');
-  t.textContent = msg;
-  t.classList.add('show');
+  const t = $('#toast'); if(!t) return;
+  t.textContent = msg; t.classList.add('show');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(()=> t.classList.remove('show'), 2400);
 }
 
 /* ========= Storage / Sync ========= */
+function tryParseCache(key){
+  try { const s = localStorage.getItem(key); return s ? JSON.parse(s) : null; } catch(e){ return null; }
+}
 function getCache(){
-  try { const s = localStorage.getItem(CACHE_KEY); return s ? JSON.parse(s) : null; } catch(e){ return null; }
+  return tryParseCache(CACHE_KEY)
+    || tryParseCache('hitech_cache_v7')
+    || tryParseCache('hitech_cache_v6')
+    || tryParseCache('hitech_cache_v4')
+    || tryParseCache('jigar_price_tool_v3')
+    || null;
 }
 function setCache(d){ try { localStorage.setItem(CACHE_KEY, JSON.stringify(d)); } catch(e){} }
 
+function demoProducts(){
+  return [
+    {id:9001, name:'DE-2 Pump', model:'DE-2', cost:8500, discounts:{Retail:28,Dealer:30}},
+    {id:9002, name:'D.E. -2 Motor', model:'D.E.-2', cost:9200, discounts:{Retail:28,Dealer:30}},
+    {id:9003, name:'DE2 Pro Series', model:'DE2-PRO', cost:12500, discounts:{Retail:28,Dealer:30}},
+    {id:9004, name:'Submersible Pump 3HP', model:'SP-3HP', cost:8900, discounts:{Retail:28,Dealer:30}},
+    {id:9005, name:'Monoblock Water Pump 1HP', model:'MBP-1HP', cost:4200, discounts:{Retail:28,Dealer:30}},
+  ];
+}
+
 async function loadFromSheet(){
   setHeaderStatus(true);
+  let loaded = false;
   try {
     const res = await fetch(SCRIPT_URL + '?action=getAll&t=' + Date.now(), { cache: 'no-store' });
-    if(!res.ok) throw new Error('HTTP '+res.status);
-    const json = await res.json();
-    if (json && Array.isArray(json.products)) {
-      data.products = json.products;
-      data.customerTypes = json.customerTypes && json.customerTypes.length ? json.customerTypes : ['Retail','Dealer'];
-      setCache(data);
-      dataReady = true;
-      showToast('Synced');
-    } else { throw new Error('bad payload'); }
-  } catch(e) {
+    if(res.ok){
+      const json = await res.json();
+      if (json && Array.isArray(json.products)) {
+        data.products = json.products;
+        data.customerTypes = json.customerTypes && json.customerTypes.length ? json.customerTypes : ['Retail','Dealer'];
+        setCache(data); dataReady = true; loaded = true;
+        showToast('Synced from Google Sheet');
+      }
+    }
+  } catch(e) { console.warn('Sheet load failed', e); }
+
+  if(!loaded){
     const cached = getCache();
-    if (cached && cached.products) {
-      data.products = cached.products || [];
+    if (cached && cached.products && cached.products.length) {
+      data.products = cached.products;
       data.customerTypes = cached.customerTypes || ['Retail','Dealer'];
       dataReady = true;
-      showToast('Offline — cached data');
+      showToast('Offline — using cached data');
     } else {
-      data.products = [];
+      data.products = demoProducts();
       data.customerTypes = ['Retail','Dealer'];
       dataReady = true;
+      showToast('Demo products loaded — tap Sync to load your sheet');
     }
-  } finally {
-    setHeaderStatus(false);
-    renderSearchResults();
   }
+  setHeaderStatus(false);
+  renderSearchResults();
 }
 
 async function saveData(){
@@ -360,51 +367,81 @@ async function saveData(){
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({ action: 'save', products: data.products, customerTypes: data.customerTypes })
     });
-    setCache(data);
-    return true;
+    setCache(data); return true;
   } catch(e) {
-    showToast('Could not save — check connection');
-    return false;
+    setCache(data);
+    showToast('Saved locally — could not reach Google Sheet');
+    return true;
   }
 }
 
 function setHeaderStatus(syncing){
-  $('#headerSub').textContent = syncing ? 'Syncing…' : 'Pumps & Motors';
+  const el = $('#headerSub'); if(el) el.textContent = syncing ? 'Syncing…' : 'Pumps & Motors';
 }
 
-/* ========= Search ========= */
-function filteredProducts(query, list = data.products){
-  const q = query.trim();
+/* ========= Search - BULLETPROOF ========= */
+// Always read directly from the input element. No separate searchQuery variable that can desync.
+function getSearchQuery(){
+  const el = document.getElementById('searchInput');
+  return el ? el.value : '';
+}
+function getAdminQuery(){
+  const el = document.getElementById('adminSearchInput');
+  return el ? el.value : '';
+}
+
+function filteredProducts(query, list){
+  list = list || data.products;
+  const q = String(query||'').trim();
   if(!q) return list;
   const nq = normalize(q);
   const lq = q.toLowerCase();
   return list.filter(p => {
-    return normalize(p.name).includes(nq)
-      || normalize(p.model||'').includes(nq)
-      || (p.name||'').toLowerCase().includes(lq)
-      || (p.model||'').toLowerCase().includes(lq);
+    const hayN = normalize((p.name||'') + ' ' + (p.model||''));
+    const hayL = ((p.name||'') + ' ' + (p.model||'')).toLowerCase();
+    return hayN.includes(nq) || hayL.includes(lq);
   });
 }
 
 function renderSearchResults(){
   const rc = $('#resultsContainer');
   const hint = $('#searchHint');
+  const debug = $('#searchDebug');
+  const input = $('#searchInput');
+  const clearBtn = $('#clearSearch');
+  if(!rc) return;
+
+  const query = getSearchQuery();
+  
+  // Keep clear button in sync – always, every render
+  if(clearBtn) clearBtn.hidden = !query;
+
   if (!dataReady) {
-    hint.textContent = 'Loading products…';
+    if(hint) hint.textContent = 'Loading products…';
     rc.innerHTML = '<div class="empty-state">⟳ Loading…</div>';
+    if(debug) debug.textContent = '';
     return;
   }
-  const results = filteredProducts(searchQuery);
-  hint.textContent = searchQuery 
-    ? `${results.length} result${results.length!==1?'s':''} for "${searchQuery}"`
-    : `All products (${data.products.length}) — start typing to filter`;
+  
+  const results = filteredProducts(query);
+
+  if(debug){
+    debug.textContent = `input="${query}" | norm="${normalize(query)}" | products=${data.products.length} | matches=${results.length}`;
+  }
+  if(hint){
+    hint.textContent = query 
+      ? `${results.length} result${results.length!==1?'s':''} for "${query}"`
+      : `All products (${data.products.length}) — try typing "de2"`;
+  }
 
   if (data.products.length === 0){
-    rc.innerHTML = '<div class="empty-state">No products yet.<br>Tap ⚙ Manage to add some.</div>';
+    rc.innerHTML = `<div class="empty-state">No products yet.<br><button class="demo-btn" id="loadDemoBtn" type="button">Load demo products</button><br><br><span class="small muted">or tap ⚙ Manage to add your own</span></div>`;
+    const db = $('#loadDemoBtn');
+    if(db) db.onclick = ()=>{ data.products = demoProducts(); renderSearchResults(); showToast('Demo products loaded'); };
     return;
   }
   if (results.length === 0){
-    rc.innerHTML = `<div class="empty-state">No results for “${escHtml(searchQuery)}”</div>`;
+    rc.innerHTML = `<div class="empty-state">No results for “${escHtml(query)}”<br><span class="small muted">Search ignores dots, dashes, spaces — e.g. "de2" finds "D.E. -2"</span></div>`;
     return;
   }
   const maxShow = 80;
@@ -434,40 +471,43 @@ function selectProduct(id){
   if(!p) return;
   selectedProductId = p.id;
   selectedType = data.customerTypes[0] || null;
-  $('#searchView').hidden = true;
-  $('#productView').hidden = false;
+  const sv = $('#searchView'), pv = $('#productView');
+  if(sv) sv.hidden = true;
+  if(pv) pv.hidden = false;
   renderProductView();
-  window.scrollTo({top:0, behavior:'smooth'});
+  window.scrollTo({top:0, behavior:'auto'});
 }
 
 function clearSelection(){
   selectedProductId = null;
   selectedType = null;
-  $('#productView').hidden = true;
-  $('#searchView').hidden = false;
+  const sv = $('#searchView'), pv = $('#productView');
+  if(pv) pv.hidden = true;
+  if(sv) sv.hidden = false;
   renderSearchResults();
-  setTimeout(()=> $('#searchInput').focus(), 30);
+  const inp = $('#searchInput'); if(inp) setTimeout(()=>inp.focus(),30);
 }
 
 /* ========= Product View ========= */
 function renderProductView(){
   const p = data.products.find(x => String(x.id) === String(selectedProductId));
   if(!p) return;
-  $('#pvName').textContent = p.name;
-  $('#pvMeta').textContent = (p.model ? p.model + ' · ' : '') + 'Cost: ' + fmt(p.cost);
+  const pvName = $('#pvName'), pvMeta = $('#pvMeta');
+  if(pvName) pvName.textContent = p.name;
+  if(pvMeta) pvMeta.textContent = (p.model ? p.model + ' · ' : '') + 'Cost: ' + fmt(p.cost);
 
-  $('#pvTypes').innerHTML = data.customerTypes.map(t =>
-    `<button class="type-pill ${selectedType===t ? 'active':''}" data-type="${escHtml(t)}" type="button">${escHtml(t)}</button>`
-  ).join('');
-  $('#pvTypes').querySelectorAll('.type-pill').forEach(btn => {
-    btn.addEventListener('click', ()=> { selectedType = btn.dataset.type; renderProductView(); });
-  });
-
-  const box = $('#pvPriceBox');
-  if(!selectedType){
-    box.innerHTML = `<div class="empty-state">Tap a customer type above</div>`;
-    return;
+  const typesEl = $('#pvTypes');
+  if(typesEl){
+    typesEl.innerHTML = data.customerTypes.map(t =>
+      `<button class="type-pill ${selectedType===t ? 'active':''}" data-type="${escHtml(t)}" type="button">${escHtml(t)}</button>`
+    ).join('');
+    typesEl.querySelectorAll('.type-pill').forEach(btn => {
+      btn.addEventListener('click', ()=> { selectedType = btn.dataset.type; renderProductView(); });
+    });
   }
+
+  const box = $('#pvPriceBox'); if(!box) return;
+  if(!selectedType){ box.innerHTML = `<div class="empty-state">Tap a customer type above</div>`; return; }
   const disc = p.discounts?.[selectedType] ?? 0;
   const price = calcPrice(p.cost, disc);
 
@@ -493,12 +533,12 @@ function renderProductView(){
 }
 
 /* ========= Admin ========= */
-function openAdmin(){ $('#adminOverlay').classList.add('open'); document.body.style.overflow = 'hidden'; renderAdmin(); }
-function closeAdmin(){ $('#adminOverlay').classList.remove('open'); document.body.style.overflow = ''; renderSearchResults(); renderProductView(); }
+function openAdmin(){ const o = $('#adminOverlay'); if(o) o.classList.add('open'); document.body.style.overflow = 'hidden'; renderAdmin(); }
+function closeAdmin(){ const o = $('#adminOverlay'); if(o) o.classList.remove('open'); document.body.style.overflow = ''; renderSearchResults(); renderProductView(); }
 function renderAdmin(){ renderDiscFields(); renderTypeList(); renderProductList(); }
 
 function renderDiscFields(){
-  const df = $('#discFields');
+  const df = $('#discFields'); if(!df) return;
   df.innerHTML = data.customerTypes.map(t => {
     const s = slugify(t);
     const def = DEFAULT_DISCOUNTS[t] ?? 0;
@@ -514,13 +554,13 @@ function renderDiscFields(){
 }
 
 function attachAddSyncListeners(){
-  const costEl = $('#f_cost');
+  const costEl = $('#f_cost'); if(!costEl) return;
   const getCost = ()=> parseFloat(costEl.value) || 0;
   $$('.add-pct').forEach(inp => {
     inp.addEventListener('input', ()=> {
       const t = inp.dataset.type; const s = slugify(t);
       const pct = parseFloat(inp.value);
-      const priceEl = $('#f_price_'+s);
+      const priceEl = document.getElementById('f_price_'+s);
       const cost = getCost();
       if(priceEl && !isNaN(pct) && cost>0) priceEl.value = calcPrice(cost, Math.max(0,Math.min(100,pct)));
     });
@@ -530,21 +570,21 @@ function attachAddSyncListeners(){
       const t = inp.dataset.type; const s = slugify(t);
       const price = parseFloat(inp.value);
       const cost = getCost();
-      const pctEl = $('#f_disc_'+s);
+      const pctEl = document.getElementById('f_disc_'+s);
       if(pctEl && !isNaN(price) && cost>0){
         const disc = ((cost - price) / cost) * 100;
         pctEl.value = Math.max(0, parseFloat(disc.toFixed(2)));
       }
     });
   });
-  if(costEl && !costEl._bound){
+  if(!costEl._bound){
     costEl._bound = true;
     costEl.addEventListener('input', ()=>{
       const cost = getCost();
       $$('.add-pct').forEach(pctInp => {
         const s = slugify(pctInp.dataset.type);
         const pct = parseFloat(pctInp.value)||0;
-        const priceEl = $('#f_price_'+s);
+        const priceEl = document.getElementById('f_price_'+s);
         if(priceEl && cost>0) priceEl.value = calcPrice(cost, pct);
       });
     });
@@ -552,7 +592,7 @@ function attachAddSyncListeners(){
 }
 
 function renderTypeList(){
-  const tl = $('#typeList');
+  const tl = $('#typeList'); if(!tl) return;
   tl.innerHTML = data.customerTypes.map(t =>
     `<div class="type-list-item"><span class="tli-name">${escHtml(t)}</span><button class="pli-del" data-del-type="${escHtml(t)}" type="button">Remove</button></div>`
   ).join('');
@@ -588,7 +628,7 @@ function attachEditSyncListeners(pid, costInitial){
     inp.addEventListener('input', ()=>{
       const t = inp.dataset.type;
       const pct = parseFloat(inp.value);
-      const priceInput = $(`.sync-price[data-type="${CSS.escape(t)}"][data-pid="${qPid}"]`);
+      const priceInput = document.querySelector(`.sync-price[data-type="${CSS.escape(t)}"][data-pid="${qPid}"]`);
       if(priceInput && !isNaN(pct)) priceInput.value = calcPrice(currentCost, Math.max(0, Math.min(100, pct)));
     });
   });
@@ -596,7 +636,7 @@ function attachEditSyncListeners(pid, costInitial){
     inp.addEventListener('input', ()=>{
       const t = inp.dataset.type;
       const price = parseFloat(inp.value);
-      const pctInput = $(`.sync-pct[data-type="${CSS.escape(t)}"][data-pid="${qPid}"]`);
+      const pctInput = document.querySelector(`.sync-pct[data-type="${CSS.escape(t)}"][data-pid="${qPid}"]`);
       if(pctInput && !isNaN(price) && currentCost>0){
         const disc = ((currentCost - price) / currentCost) * 100;
         pctInput.value = Math.max(0, parseFloat(disc.toFixed(2)));
@@ -612,7 +652,7 @@ function attachEditSyncListeners(pid, costInitial){
       $$(`.sync-pct[data-pid="${qPid}"]`).forEach(pctInp=>{
         const t = pctInp.dataset.type;
         const pct = parseFloat(pctInp.value)||0;
-        const priceInput = $(`.sync-price[data-type="${CSS.escape(t)}"][data-pid="${qPid}"]`);
+        const priceInput = document.querySelector(`.sync-price[data-type="${CSS.escape(t)}"][data-pid="${qPid}"]`);
         if(priceInput) priceInput.value = calcPrice(newCost, pct);
       });
     });
@@ -622,6 +662,8 @@ function attachEditSyncListeners(pid, costInitial){
 function renderProductList(){
   const pl = $('#productList');
   const pc = $('#productCount');
+  if(!pl) return;
+  const adminQuery = getAdminQuery();
   if(pc) pc.textContent = data.products.length;
   const displayProducts = adminQuery.trim() ? filteredProducts(adminQuery, data.products) : data.products;
   if (data.products.length === 0){ pl.innerHTML = '<div class="empty-list">No products added yet</div>'; return; }
@@ -703,11 +745,13 @@ function renderProductList(){
 
 /* Add product */
 async function addProduct(){
-  const name = $('#f_name').value.trim();
-  const model = $('#f_model').value.trim();
-  const cost = parseFloat($('#f_cost').value);
-  if(!name){ showToast('Enter product name'); $('#f_name').focus(); return; }
-  if(!cost || cost <= 0){ showToast('Enter valid cost price'); $('#f_cost').focus(); return; }
+  const nameEl = $('#f_name'), modelEl = $('#f_model'), costEl = $('#f_cost');
+  if(!nameEl || !costEl) return;
+  const name = nameEl.value.trim();
+  const model = modelEl ? modelEl.value.trim() : '';
+  const cost = parseFloat(costEl.value);
+  if(!name){ showToast('Enter product name'); nameEl.focus(); return; }
+  if(!cost || cost <= 0){ showToast('Enter valid cost price'); costEl.focus(); return; }
   const dupByName = data.products.find(p => normalize(p.name) === normalize(name));
   const dupByModel = model ? data.products.find(p => p.model && normalize(p.model) === normalize(model)) : null;
   const dup = dupByName || dupByModel;
@@ -724,7 +768,7 @@ async function addProduct(){
   data.products.push({ id: uid(), name, model, cost, discounts });
   const ok = await saveData();
   if(ok){
-    $('#f_name').value = ''; $('#f_model').value = ''; $('#f_cost').value = '';
+    nameEl.value = ''; if(modelEl) modelEl.value=''; costEl.value='';
     data.customerTypes.forEach(t=>{
       const s = slugify(t);
       const pe = document.getElementById('f_disc_'+s); if(pe) pe.value = DEFAULT_DISCOUNTS[t] ?? 0;
@@ -736,7 +780,7 @@ async function addProduct(){
 
 /* Add customer type */
 async function addCustomerType(){
-  const input = $('#newTypeInput');
+  const input = $('#newTypeInput'); if(!input) return;
   const name = input.value.trim();
   if(!name){ showToast('Enter a type name'); return; }
   if(data.customerTypes.includes(name)){ showToast('Type already exists'); return; }
@@ -746,19 +790,35 @@ async function addCustomerType(){
   await saveData(); input.value = ''; renderAdmin(); showToast('Customer type added');
 }
 
-/* Import */
+/* ===== XLSX Import - lazy load the library only when needed ===== */
+let xlsxLoading = false;
+function ensureXlsx(cb){
+  if (typeof XLSX !== 'undefined') { cb(); return; }
+  if (xlsxLoading) { setTimeout(()=>ensureXlsx(cb), 200); return; }
+  xlsxLoading = true;
+  showToast('Loading Excel parser…');
+  const s = document.createElement('script');
+  s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+  s.onload = ()=>{ xlsxLoading = false; cb(); };
+  s.onerror = ()=>{ xlsxLoading = false; showToast('Could not load Excel parser – check connection'); };
+  document.head.appendChild(s);
+}
+
 function handleFileUpload(e){
   const file = e.target.files[0]; if(!file) return;
-  const reader = new FileReader();
-  reader.onload = function(evt){
-    try{
-      const wb = XLSX.read(evt.target.result, {type: file.name.endsWith('.csv') ? 'string' : 'array'});
-      const ws = wb.Sheets[wb.SheetNames[0]];
-      const rows = XLSX.utils.sheet_to_json(ws, {header:1, defval:''});
-      processImportRows(rows);
-    }catch(err){ showToast('Could not read file'); }
-  };
-  if(file.name.endsWith('.csv')) reader.readAsText(file); else reader.readAsArrayBuffer(file);
+  ensureXlsx(()=>{
+    const reader = new FileReader();
+    reader.onload = function(evt){
+      try{
+        const dataIn = evt.target.result;
+        const wb = XLSX.read(dataIn, {type: file.name.endsWith('.csv') ? 'string' : 'array'});
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(ws, {header:1, defval:''});
+        processImportRows(rows);
+      }catch(err){ showToast('Could not read file'); console.error(err); }
+    };
+    if(file.name.endsWith('.csv')) reader.readAsText(file); else reader.readAsArrayBuffer(file);
+  });
   e.target.value = '';
 }
 function processImportRows(rows){
@@ -786,7 +846,7 @@ function processImportRows(rows){
   importedRows = parsed; showImportPreview(parsed);
 }
 function showImportPreview(rows){
-  const wrap = $('#importPreviewWrap');
+  const wrap = $('#importPreviewWrap'); if(!wrap) return;
   const preview = rows.slice(0,5);
   let html = `<div style="font-size:13px;color:#444;margin:10px 0 6px;font-weight:600">${rows.length} products found — preview:</div>`;
   html += `<div class="import-preview"><div class="import-preview-row header-row"><span class="import-preview-col">Product name</span><span class="import-preview-col">Model</span><span class="import-preview-col">Cost</span></div>`;
@@ -794,7 +854,7 @@ function showImportPreview(rows){
   if(rows.length>5) html += `<div class="import-preview-row" style="color:#999;font-size:12px">…and ${rows.length-5} more</div>`;
   html += `</div><button class="import-confirm-btn" id="confirmImportBtn" type="button">✓ Import all ${rows.length} products (Retail 28% · Dealer 30%)</button>`;
   wrap.innerHTML = html;
-  $('#confirmImportBtn').addEventListener('click', confirmImport, {once:true});
+  const cb = $('#confirmImportBtn'); if(cb) cb.addEventListener('click', confirmImport, {once:true});
 }
 async function confirmImport(){
   if(!importedRows.length) return;
@@ -804,96 +864,112 @@ async function confirmImport(){
     data.products.push({ id: uid(), name:r.name, model:r.model||'', cost:r.cost, discounts }); added++;
   });
   await saveData(); importedRows=[];
-  $('#importPreviewWrap').innerHTML = `<div style="margin-top:10px;padding:10px 12px;background:#ecfdf5;border-radius:10px;font-size:13px;color:#15803d;font-weight:700">✓ ${added} products imported!</div>`;
+  const wrap = $('#importPreviewWrap');
+  if(wrap) wrap.innerHTML = `<div style="margin-top:10px;padding:10px 12px;background:#ecfdf5;border-radius:10px;font-size:13px;color:#15803d;font-weight:700">✓ ${added} products imported!</div>`;
   renderProductList(); showToast(`${added} products imported`);
 }
 function downloadTemplate(){
-  if(typeof XLSX === 'undefined'){ showToast('Excel library loading… try again'); return; }
-  const wb = XLSX.utils.book_new();
-  const ws = XLSX.utils.aoa_to_sheet([
-    ['Product Name','Model Number','Cost Price'],
-    ['Vertical Multistage Pump','VMC-3HP',12500],
-    ['Sewage Submersible Pump','SSP-2HP',8900],
-    ['Monoblock Water Pump','MBP-1HP',4200],
-  ]);
-  ws['!cols']=[{wch:34},{wch:16},{wch:12}];
-  XLSX.utils.book_append_sheet(wb,ws,'Products');
-  XLSX.writeFile(wb,'hitech_price_template.xlsx');
+  ensureXlsx(()=>{
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.aoa_to_sheet([
+      ['Product Name','Model Number','Cost Price'],
+      ['Vertical Multistage Pump','VMC-3HP',12500],
+      ['Sewage Submersible Pump','SSP-2HP',8900],
+      ['Monoblock Water Pump','MBP-1HP',4200],
+    ]);
+    ws['!cols']=[{wch:34},{wch:16},{wch:12}];
+    XLSX.utils.book_append_sheet(wb,ws,'Products');
+    XLSX.writeFile(wb,'hitech_price_template.xlsx');
+  });
 }
 
-/* ========= Search input binding - MOBILE HARDENED ========= */
+/* ========= Search wiring - CANNOT DESYNC ========= */
+function wireSearch(inputId, renderFn){
+  const input = document.getElementById(inputId);
+  if(!input) return;
+  // Clear any browser-restored value that would desync
+  // Actually, instead: READ the current value immediately, so early typing isn't lost
+  const run = ()=> renderFn();
+  // Bind everything
+  ['input','change','keyup','search','paste','cut'].forEach(ev=>{
+    input.addEventListener(ev, run);
+  });
+  // Polling fallback for stubborn OEM keyboards
+  let lastVal = null;
+  setInterval(()=>{
+    const v = input.value;
+    if(v !== lastVal){ lastVal = v; run(); }
+  }, 150);
+  // Initial render with whatever is in the box
+  run();
+}
+
 function initSearch(){
   const input = $('#searchInput');
   const clearBtn = $('#clearSearch');
-  let isComposing = false;
-
-  function updateSearch(val){
-    searchQuery = val;
-    clearBtn.hidden = !val;
-    renderSearchResults();
+  if(input){
+    // If the browser restored a stale value from a previous version, clear it
+    // Comment this out if you WANT to preserve search across reloads
+    // input.value = '';
+    wireSearch('searchInput', renderSearchResults);
   }
-
-  function onSearchEvent(e){
-    const val = e.target.value;
-    if (isComposing) return;
-    updateSearch(val);
+  if(clearBtn){
+    clearBtn.addEventListener('click', ()=>{
+      const inp = $('#searchInput');
+      if(inp){ inp.value = ''; inp.focus(); }
+      renderSearchResults();
+    });
   }
-
-  // Bind every possible typing event for maximum mobile compatibility
-  ['input','change','keyup','search','paste','cut'].forEach(ev => {
-    input.addEventListener(ev, onSearchEvent, {passive:true});
-  });
-  input.addEventListener('compositionstart', ()=>{ isComposing = true; });
-  input.addEventListener('compositionend', (e)=>{ isComposing = false; updateSearch(e.target.value); });
-
-  clearBtn.addEventListener('click', ()=>{
-    searchQuery = '';
-    input.value = '';
-    clearBtn.hidden = true;
-    renderSearchResults();
-    input.focus();
-  });
-
-  input.addEventListener('touchstart', e => e.stopPropagation(), {passive:true});
 }
 
 function initAdminUI(){
-  $('#closeAdminBtn').addEventListener('click', closeAdmin);
-  $('#manageBtn').addEventListener('click', openAdmin);
-  $('#syncBtn').addEventListener('click', loadFromSheet);
-  $('#pvChangeBtn').addEventListener('click', clearSelection);
-  $('#addProductBtn').addEventListener('click', addProduct);
-  $('#addTypeBtn').addEventListener('click', addCustomerType);
-  $('#newTypeInput').addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); addCustomerType(); }});
-  $('#downloadTemplateBtn').addEventListener('click', downloadTemplate);
+  const bind = (id, event, fn) => { const el = $('#'+id); if(el) el.addEventListener(event, fn); };
+  bind('closeAdminBtn','click', closeAdmin);
+  bind('manageBtn','click', openAdmin);
+  bind('syncBtn','click', ()=>{ loadFromSheet(); });
+  bind('pvChangeBtn','click', clearSelection);
+  bind('addProductBtn','click', addProduct);
+  bind('addTypeBtn','click', addCustomerType);
+  const nti = $('#newTypeInput');
+  if(nti) nti.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); addCustomerType(); }});
+  bind('downloadTemplateBtn','click', downloadTemplate);
 
   const fileInput = $('#fileInput');
-  fileInput.addEventListener('change', handleFileUpload);
+  if(fileInput) fileInput.addEventListener('change', handleFileUpload);
   const importBox = $('#importBox');
-  importBox.addEventListener('click', ()=> fileInput.click());
-  importBox.addEventListener('keydown', e=>{ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); fileInput.click(); }});
+  if(importBox){
+    importBox.addEventListener('click', ()=> { if(fileInput) fileInput.click(); });
+    importBox.addEventListener('keydown', e=>{ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); if(fileInput) fileInput.click(); }});
+  }
 
-  // Admin search - same hardened binding
-  const asi = $('#adminSearchInput');
-  ['input','change','keyup','search','paste','cut'].forEach(ev => {
-    asi.addEventListener(ev, e => { adminQuery = e.target.value; renderProductList(); }, {passive:true});
-  });
+  // Admin search – same bulletproof wiring
+  wireSearch('adminSearchInput', renderProductList);
 
-  $('#deleteAllBtn').addEventListener('click', async ()=>{
+  bind('deleteAllBtn','click', async ()=>{
     if(!data.products.length){ showToast('List is already empty'); return; }
     if(!confirm(`Delete ALL ${data.products.length} products? This cannot be undone.`)) return;
-    data.products = []; adminQuery = ''; $('#adminSearchInput').value = '';
+    data.products = [];
+    const asi = $('#adminSearchInput'); if(asi) asi.value = '';
     await saveData(); renderProductList(); renderSearchResults(); showToast('All products deleted');
   });
 
-  $('#adminOverlay').addEventListener('click', e=>{ if(e.target === $('#adminOverlay')) closeAdmin(); });
+  const overlay = $('#adminOverlay');
+  if(overlay) overlay.addEventListener('click', e=>{ if(e.target === overlay) closeAdmin(); });
 }
 
-/* ========= Init ========= */
-initSearch();
-initAdminUI();
-renderSearchResults();
-loadFromSheet();
+/* ========= Boot ========= */
+function startApp(){
+  initSearch();
+  initAdminUI();
+  renderSearchResults();
+  loadFromSheet();
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', startApp);
+} else {
+  startApp();
+}
 </script>
-<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a0e98cdce99f42ed',t:'MTc4MTk0NTY4MQ=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a0e9c98108238602',t:'MTc4MTk0ODE2NQ=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
